@@ -35,7 +35,8 @@ def home():
     for i, item in enumerate(todos):
         mark = "✔" if item["done"] else "○"
         link = "" if item["done"] else f' <a href="/done/{i}">Done</a>'
-        html += f"<li>{mark} {item['task']}{link}</li>"
+        delete = f' <a href="/delete/{i}">Delete</a>'
+        html += f"<li>{mark} {item['task']}{link}{delete}</li>"
     html += "</ul>"
     return html
 
@@ -50,6 +51,15 @@ def done(number):
             json.dump(todos, f, indent=2)
     return redirect("/")
 
+@app.route("/delete/<int:number>")
+def delete(number):
+    with open("todos.json", "r") as f:
+        todos = json.load(f)
+    if 0 <= number < len(todos):
+        todos.pop(number)
+        with open("todos.json", "w") as f:
+            json.dump(todos, f, indent=2)
+    return redirect("/")
 
 @app.route("/about")
 def about():
