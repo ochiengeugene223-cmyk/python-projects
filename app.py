@@ -26,8 +26,8 @@ def home():
             todos = json.load(f)
     except FileNotFoundError:
         todos = []
-
-    html = "<h1>My To-Do List</h1>"
+    html = "<style>body { font-family: Arial; background: #f0f4f8; margin: 40px; } h1 { color: #1a4d8f; } button { background: #1a4d8f; color: white; border: none; padding: 6px 14px; border-radius: 4px; } input { padding: 6px; } ul { list-style: none; padding: 0; max-width: 420px; } li { background: white; padding: 10px 14px; margin: 8px 0; border-radius: 6px; } a { color: #1a4d8f; margin-left: 8px; }</style>"
+    html += "<h1>My To-Do List</h1>"
     html += '<form method="post" action="/add">'
     html += '<input name="task" placeholder="New task">'
     html += '<button>Add</button></form>'
