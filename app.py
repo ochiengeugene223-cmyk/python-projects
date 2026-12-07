@@ -36,7 +36,8 @@ def home():
         mark = "✔" if item["done"] else "○"
         link = "" if item["done"] else f' <a href="/done/{i}">Done</a>'
         delete = f' <a href="/delete/{i}">Delete</a>'
-        html += f"<li>{mark} {item['task']}{link}{delete}</li>"
+        text = f'<s style="color: gray;">{item["task"]}</s>' if item["done"] else item["task"]
+        html += f"<li>{mark} {text}{link}{delete}</li>"
     html += "</ul>"
     return html
 
