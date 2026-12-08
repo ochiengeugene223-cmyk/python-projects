@@ -22,11 +22,7 @@ def load_entries():
         return []
 
 
-def save_entries(entries):
-    with open(FILE, "w") as f:
-        json.dump(entries, f, indent=2)
-
-def show_balance(entries):
+def totals(entries):
     income = 0
     expenses = 0
     for e in entries:
@@ -34,14 +30,19 @@ def show_balance(entries):
             income = income + e["amount"]
         else:
             expenses = expenses + e["amount"]
+    return income, expenses
+
+def show_balance(entries):
+    income, expenses = totals(entries)
     print("Income:", income)
     print("Expenses:", expenses)
     print("Balance:", income - expenses)
-
+    for e in entries:
+        print(f"- {e['type']} | {e['category']} | {e['amount']}")
 def category_totals(entries):
     totals = {}
     for e in entries:
-        if e["type"] == "expense":
+       if e["type"] == "expense":
             name = e["category"]
             totals[name] = totals.get(name, 0) + e["amount"]
     return totals
@@ -81,22 +82,26 @@ def show_categories(entries):
         return
     for name, total in sorted(totals.items(), key=lambda item: item[1], reverse=True):
         print(f"{name}: {total}")
-while True:
-    print("\n1. Add  2. Balance  3. Categories  4. Chart  5. Delete  6. Quit")
-    choice = input("Choose: ").strip()
 
-    if choice == "1":
-        add_entry(entries)
-    elif choice == "2":
-        show_balance(entries)
-    elif choice == "3":
-        show_categories(entries)
-    elif choice == "4":
-        chart_categories(entries)
-    elif choice == "5":
-        delete_entry(entries)
-    elif choice == "6":
-        break
-    else:
-        print("Please choose 1 to 6.")
+if __name__ == "__main__":
+    entries = load_entries()
+
+    while True:
+        print("\n1. Add  2. Balance  3. Categories  4. Chart  5. Delete  6. Quit")
+        choice = input("Choose: ").strip()
+
+        if choice == "1":
+            add_entry(entries)
+        elif choice == "2":
+            show_balance(entries)
+        elif choice == "3":
+            show_categories(entries)
+        elif choice == "4":
+            chart_categories(entries)
+        elif choice == "5":
+            delete_entry(entries)
+        elif choice == "6":
+            break
+        else:
+            print("Please choose 1 to 6.")
 
