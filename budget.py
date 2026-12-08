@@ -1,4 +1,6 @@
 import json
+import matplotlib.pyplot as plt
+from matplotlib.pyplot import show
 
 FILE = "budget.json"
 def add_entry(entries):
@@ -21,7 +23,58 @@ def save_entries(entries):
     with open(FILE, "w") as f:
         json.dump(entries, f, indent=2)
 
+def show_balance(entries):
+    income = 0
+    expenses = 0
+    for e in entries:
+        if e["type"] == "income":
+            income = income + e["amount"]
+        else:
+            expenses = expenses + e["amount"]
+    print("Income:", income)
+    print("Expenses:", expenses)
+    print("Balance:", income - expenses)
 
+def chart_categories(entries):
+    totals = {}
+    for e in entries:
+        if e["type"] == "expense":
+            name = e["category"]
+            totals[name] = totals.get(name, 0) + e["amount"]
+    if not totals:
+        print("No expenses yet.")
+        return
+    plt.figure(figsize=(7, 5))
+    plt.bar(list(totals.keys()), list(totals.values()), color="#1a4d8f")
+    plt.title("Spending by Category")
+    plt.ylabel("Amount")
+    plt.tight_layout()
+    plt.show()
 entries = load_entries()
-add_entry(entries)
-print("Entries so far:", len(entries))
+def show_categories(entries):
+    totals = {}
+    for e in entries:
+        if e["type"] == "expense":
+            name = e["category"]
+            totals[name] = totals.get(name, 0) + e["amount"]
+    if not totals:
+        print("No expenses yet.")
+        return
+    for name, total in sorted(totals.items(), key=lambda item: item[1], reverse=True):
+        print(f"{name}: {total}")
+while True:
+    print("\n1. Add entry  2. Show balance  3. Categories  4. Chart  5. Quit")
+    choice = input("Choose: ").strip()
+
+    if choice == "1":
+        add_entry(entries)
+    elif choice == "2":
+        show_balance(entries)
+    elif choice == "3":
+        show_categories(entries)
+    elif choice == "4":
+        chart_categories(entries)
+    elif choice == "5":
+        break
+    else:
+        print("Please choose 1 to 5.")
