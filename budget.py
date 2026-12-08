@@ -20,7 +20,9 @@ def load_entries():
             return json.load(f)
     except FileNotFoundError:
         return []
-
+def save_entries(entries):
+    with open(FILE, "w") as f:
+        json.dump(entries, f, indent=4)
 
 def totals(entries):
     income = 0

@@ -1,0 +1,81 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>My Budget Tracker</title>
+
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+
+<body>
+
+    <h1>My Budget Tracker</h1>
+
+    <p>Welcome! Manage your income and expenses easily.</p>
+
+    
+<h2>Dashboard</h2>
+<h2>Add Transaction</h2>
+
+<form action="{{ url_for('add_transaction') }}" method="POST">
+
+    <label>Transaction Type</label>
+    <select name="type" required>
+        <option value="income">Income</option>
+        <option value="expense">Expense</option>
+    </select>
+
+    <label>Category</label>
+    <input type="text" name="category" placeholder="e.g. Salary, Food, Rent" required>
+
+    <label>Amount (KSh)</label>
+    <input type="number" name="amount" step="0.01" min="0.01" placeholder="Enter amount" required>
+
+    <button type="submit">Add Transaction</button>
+
+</form>
+
+<div class="dashboard-cards">
+
+    
+<div class="dashboard-cards">
+
+    <div class="card income">
+        <h3>Total Income</h3>
+        <p>KSh {{ "%.2f"|format(income) }}</p>
+    </div>
+
+    <div class="card expenses">
+        <h3>Total Expenses</h3>
+        <p>KSh {{ "%.2f"|format(expenses) }}</p>
+    </div>
+
+    <div class="card balance">
+        <h3>Balance</h3>
+        <p>KSh {{ "%.2f"|format(balance) }}</p>
+    </div>
+
+</div>
+
+<h2>Transaction History</h2>
+ <table>
+    <tr>
+        <th>Type</th>
+        <th>Category</th>
+        <th>Amount (KSh)</th>
+    </tr>
+
+    {% for entry in entries %}
+    <tr>
+        <td>{{ entry.type }}</td>
+        <td>{{ entry.category }}</td>
+        <td>{{ "%.2f"|format(entry.amount) }}</td>
+    </tr>
+    {% endfor %}
+</table>
+
+</body>
+</html>
