@@ -1,4 +1,10 @@
-
+.flash-message {
+    background-color: #e8f5e9;
+    color: #256029;
+    border-left: 5px solid #22a06b;
+    padding: 12px;
+    border-radius: 6px;
+}
 /* General page styling */
 body {
     font-family: Arial, sans-serif;
