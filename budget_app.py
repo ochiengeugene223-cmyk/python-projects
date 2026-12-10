@@ -1,7 +1,12 @@
-
+from openpyxl import Workbook
+from openpyxl.styles import Font
 from flask import Flask, render_template, request, redirect, url_for, send_file, flash
+from io import BytesIO
+from reportlab.platypus import SimpleDocTemplate, Paragraph, Spacer
+from reportlab.lib.styles import getSampleStyleSheet
+from reportlab.lib.pagesizes import A4
 import budget
-from datetime import datetime
+from datetime import datetime, date
 import matplotlib
 
 matplotlib.use("Agg")
@@ -26,7 +31,144 @@ def home():
         balance=balance,
         entries=entries
     )
+# MONTHLY FINANCIAL REPORT
+@app.route("/monthly-report")
+def monthly_report():
+    entries = budget.load_entries()
 
+    selected_month = request.args.get(
+        "month",
+        datetime.now().strftime("%Y-%m")
+    )
+
+    monthly_entries = [
+        entry for entry in entries
+        if entry.get("date", "").startswith(selected_month)
+    ]
+
+    income = sum(
+        entry["amount"] for entry in monthly_entries
+        if entry["type"] == "income"
+    )
+
+    expenses = sum(
+        entry["amount"] for entry in monthly_entries
+        if entry["type"] == "expense"
+    )
+
+    savings = income - expenses
+    plt.figure(figsize=(6, 4))
+
+    plt.bar(
+        ["Income", "Expenses"],
+        [income, expenses],
+        color=["green", "red"]
+    )
+
+    plt.title("Monthly Income vs Expenses")
+    plt.ylabel("Amount (KSh)")
+
+    plt.savefig("static/monthly_chart.png")
+    plt.close()
+
+    return render_template(
+        "monthly_report.html",
+        income=income,
+        expenses=expenses,
+        savings=savings,
+        selected_month=selected_month
+    )
+# DOWNLOAD MONTHLY REPORT AS PDF
+@app.route("/download-monthly-report")
+def download_monthly_report():
+    entries = budget.load_entries()
+
+    selected_month = request.args.get(
+        "month",
+        datetime.now().strftime("%Y-%m")
+    )
+
+    monthly_entries = [
+        entry for entry in entries
+        if entry.get("date", "").startswith(selected_month)
+    ]
+
+    income = sum(
+        entry["amount"] for entry in monthly_entries
+        if entry["type"] == "income"
+    )
+
+    expenses = sum(
+        entry["amount"] for entry in monthly_entries
+        if entry["type"] == "expense"
+    )
+
+    savings = income - expenses
+
+    buffer = BytesIO()
+
+    pdf = SimpleDocTemplate(buffer, pagesize=A4)
+    styles = getSampleStyleSheet()
+
+    content = []
+
+    content.append(Paragraph("Monthly Financial Report", styles["Title"]))
+    content.append(Spacer(1, 20))
+
+    content.append(Paragraph(f"Month: {selected_month}", styles["Normal"]))
+    content.append(Spacer(1, 15))
+
+    content.append(Paragraph(f"Total Income: KSh {income:,.2f}", styles["Normal"]))
+    content.append(Paragraph(f"Total Expenses: KSh {expenses:,.2f}", styles["Normal"]))
+    content.append(Paragraph(f"Monthly Savings: KSh {savings:,.2f}", styles["Normal"]))
+
+    pdf.build(content)
+
+    buffer.seek(0)
+
+    return send_file(
+        buffer,
+        as_attachment=True,
+        download_name=f"monthly_report_{selected_month}.pdf",
+        mimetype="application/pdf"
+    )
+# EXPORT TRANSACTIONS TO EXCEL
+@app.route("/export-excel")
+def export_excel():
+    entries = budget.load_entries()
+
+    workbook = Workbook()
+    sheet = workbook.active
+    sheet.title = "Transactions"
+
+    sheet.append(["Type", "Category", "Date", "Amount (KSh)"])
+
+    for entry in entries:
+        sheet.append([
+            entry.get("type", ""),
+            entry.get("category", ""),
+            entry.get("date", ""),
+            entry.get("amount", 0)
+        ])
+
+    for cell in sheet[1]:
+        cell.font = Font(bold=True)
+
+    sheet.column_dimensions["A"].width = 15
+    sheet.column_dimensions["B"].width = 20
+    sheet.column_dimensions["C"].width = 15
+    sheet.column_dimensions["D"].width = 20
+
+    buffer = BytesIO()
+    workbook.save(buffer)
+    buffer.seek(0)
+
+    return send_file(
+        buffer,
+        as_attachment=True,
+        download_name="budget_transactions.xlsx",
+        mimetype="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
+    )
 
 # ADD TRANSACTION
 @app.route("/add", methods=["POST"])

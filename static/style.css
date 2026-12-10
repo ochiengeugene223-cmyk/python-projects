@@ -73,3 +73,56 @@ p {
 .balance {
     border-left: 5px solid #3478d4;
 }
+/* Edit Transaction Form */
+.edit-form {
+    background-color: white;
+    max-width: 500px;
+    margin: 20px auto;
+    padding: 25px;
+    border-radius: 10px;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+}
+
+.edit-form label {
+    display: block;
+    margin-top: 15px;
+    font-weight: bold;
+}
+
+.edit-form input,
+.edit-form select {
+    width: 100%;
+    padding: 12px;
+    margin-top: 8px;
+    border: 1px solid #ccc;
+    border-radius: 6px;
+    box-sizing: border-box;
+}
+
+.edit-form button {
+    width: 100%;
+    margin-top: 20px;
+    padding: 12px;
+    background-color: #3478d4;
+    color: white;
+    border: none;
+    border-radius: 6px;
+    cursor: pointer;
+}
+/* Back to Dashboard button */
+.back-link {
+    display: block;
+    max-width: 500px;
+    margin: 15px auto;
+    padding: 12px;
+    background-color: #34495e;
+    color: white;
+    text-align: center;
+    text-decoration: none;
+    border-radius: 6px;
+    box-sizing: border-box;
+}
+
+.back-link:hover {
+    background-color: #1e3a5f;
+}

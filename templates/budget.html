@@ -43,7 +43,9 @@
         </div>
 
     </div>
-
+    <a href="{{ url_for('monthly_report') }}" class="back-link">
+        View Monthly Report
+    </a>
     <h2>Add Transaction</h2>
 
     <form action="{{ url_for('add_transaction') }}" method="POST">
@@ -73,7 +75,10 @@
 <img src="{{ url_for('pie_chart') }}"
      alt="Spending Distribution Pie Chart"
      width="600">
-    <h2>Transaction History</h2>
+    <a href="{{ url_for('export_excel') }}" class="back-link">
+    Export Transactions to Excel
+</a>
+     <h2>Transaction History</h2>
 <input type="date" id="dateFilter">
     <table>
         <tr>

@@ -1,0 +1,55 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Monthly Financial Report</title>
+
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+
+<body>
+
+    <h1>Monthly Financial Report</h1>
+
+    <form method="GET" action="{{ url_for('monthly_report') }}">
+        <label>Select Month</label>
+        <input type="month" name="month" value="{{ selected_month }}">
+        <button type="submit">View Report</button>
+    </form>
+
+    <h2>Financial Summary</h2>
+
+    <div class="dashboard-cards">
+
+        <div class="card income">
+            <h3>Total Income</h3>
+            <p>KSh {{ "%.2f"|format(income) }}</p>
+        </div>
+
+        <div class="card expenses">
+            <h3>Total Expenses</h3>
+            <p>KSh {{ "%.2f"|format(expenses) }}</p>
+        </div>
+
+        <div class="card balance">
+            <h3>Monthly Savings</h3>
+            <p>KSh {{ "%.2f"|format(savings) }}</p>
+        </div>
+
+    </div>
+<h2>Monthly Income vs Expenses</h2>
+
+<img src="{{ url_for('static', filename='monthly_chart.png') }}?v={{ income }}-{{ expenses }}"
+     alt="Monthly Income vs Expenses Chart"
+     width="600">
+    <a href="{{ url_for('download_monthly_report', month=selected_month) }}" class="back-link">
+    Download Monthly Report (PDF)
+</a>
+     <a href="{{ url_for('home') }}" class="back-link">
+        Back to Dashboard
+    </a>
+
+</body>
+</html>
