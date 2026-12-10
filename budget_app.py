@@ -20,7 +20,16 @@ app.secret_key = "budget-tracker-secret-key"
 @app.route("/")
 def home():
     entries = budget.load_entries()
+    per_page = 10
+    page = request.args.get("page", 1, type=int)
+    total_pages = (len(entries) + per_page - 1) // per_page
+    total_pages = max(1, total_pages)
+    page = max(1, min(page, total_pages))
 
+    start = (page - 1) * per_page
+    end = start + per_page
+
+    paginated_entries = entries[start:end]
     income, expenses = budget.totals(entries)
     balance = income - expenses
 
@@ -29,7 +38,9 @@ def home():
         income=income,
         expenses=expenses,
         balance=balance,
-        entries=entries
+        entries=paginated_entries,
+total_pages=total_pages,
+current_page=page,
     )
 # MONTHLY FINANCIAL REPORT
 @app.route("/monthly-report")
