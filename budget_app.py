@@ -1,6 +1,7 @@
 
 from flask import Flask, render_template, request, redirect, url_for, send_file, flash
 import budget
+from datetime import datetime
 import matplotlib
 
 matplotlib.use("Agg")
@@ -56,10 +57,11 @@ def add_transaction():
     entries = budget.load_entries()
 
     entries.append({
-        "type": kind,
-        "category": category,
-        "amount": amount
-    })
+    "type": kind,
+    "category": category,
+    "amount": amount,
+    "date": datetime.now().strftime("%Y-%m-%d")
+})
 
     budget.save_entries(entries)
 
@@ -77,7 +79,26 @@ def delete_transaction(index):
         budget.save_entries(entries)
 
     return redirect(url_for("home"))
+# EDIT TRANSACTION
+@app.route("/edit/<int:index>", methods=["GET", "POST"])
+def edit_transaction(index):
+    entries = budget.load_entries()
 
+    if index < 0 or index >= len(entries):
+        return redirect(url_for("home"))
+
+    entry = entries[index]
+
+    if request.method == "POST":
+        entry["type"] = request.form.get("type", "").strip().lower()
+        entry["category"] = request.form.get("category", "").strip()
+        entry["amount"] = float(request.form.get("amount", 0))
+
+        budget.save_entries(entries)
+        flash("Transaction updated successfully!")
+        return redirect(url_for("home"))
+
+    return render_template("edit.html", entry=entry, index=index)
 
 # BAR CHART
 @app.route("/chart")

@@ -2,7 +2,9 @@ import json
 import matplotlib.pyplot as plt
 from matplotlib.pyplot import show
 
-FILE = "budget.json"
+import os
+
+FILE = os.path.join(os.path.dirname(__file__), "budget.json")
 def add_entry(entries):
     kind = input("income or expense? ").strip().lower()
     if kind not in ("income", "expense"):
