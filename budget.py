@@ -109,3 +109,4 @@ if __name__ == "__main__":
         else:
             print("Please choose 1 to 6.")
 
+MONTHLY_LIMIT = 10000

@@ -17,31 +17,89 @@ app.secret_key = "budget-tracker-secret-key"
 
 
 # HOME PAGE
+
 @app.route("/")
 def home():
     entries = budget.load_entries()
+
+    # Calculate spending by category
+    category_totals = {}
+
+    for entry in entries:
+        if entry.get("type") == "expense":
+            category = entry.get("category", "Other")
+            amount = float(entry.get("amount", 0))
+
+            category_totals[category] = category_totals.get(category, 0) + amount
+
+    # Find highest spending category
+    highest_category = max(
+        category_totals,
+        key=category_totals.get
+    ) if category_totals else "No expenses yet"
+
+    highest_amount = category_totals.get(highest_category, 0)
+
+    # Calculate average monthly expenses
+    monthly_expenses = {}
+
+    for entry in entries:
+        if entry.get("type") == "expense":
+            transaction_date = entry.get("date", "")
+            month = transaction_date[:7]
+
+            if len(month) == 7:
+                amount = float(entry.get("amount", 0))
+                monthly_expenses[month] = monthly_expenses.get(month, 0) + amount
+
+    average_monthly_expenses = (
+        sum(monthly_expenses.values()) / len(monthly_expenses)
+        if monthly_expenses else 0
+    )
+
+    # Pagination
     per_page = 10
     page = request.args.get("page", 1, type=int)
+
     total_pages = (len(entries) + per_page - 1) // per_page
     total_pages = max(1, total_pages)
+
     page = max(1, min(page, total_pages))
 
     start = (page - 1) * per_page
     end = start + per_page
 
     paginated_entries = entries[start:end]
+
+    # Calculate dashboard totals
     income, expenses = budget.totals(entries)
     balance = income - expenses
+    current_month = datetime.now().strftime("%Y-%m")
 
+    this_month_expenses = sum(
+        float(entry.get("amount", 0))
+        for entry in entries
+        if entry.get("type") == "expense"
+        and entry.get("date", "").startswith(current_month)
+    )
+    
+     
     return render_template(
         "budget.html",
         income=income,
         expenses=expenses,
         balance=balance,
         entries=paginated_entries,
-total_pages=total_pages,
-current_page=page,
+        total_pages=total_pages,
+        current_page=page,
+        highest_category=highest_category,
+        highest_amount=highest_amount,
+        average_monthly_expenses=average_monthly_expenses,
+        this_month_expenses=this_month_expenses,
+        monthly_limit=budget.MONTHLY_LIMIT
     )
+
+    
 # MONTHLY FINANCIAL REPORT
 @app.route("/monthly-report")
 def monthly_report():
@@ -90,6 +148,8 @@ def monthly_report():
         selected_month=selected_month
     )
 # DOWNLOAD MONTHLY REPORT AS PDF
+
+
 @app.route("/download-monthly-report")
 def download_monthly_report():
     entries = budget.load_entries()
