@@ -74,6 +74,8 @@ def home():
     # Calculate dashboard totals
     income, expenses = budget.totals(entries)
     balance = income - expenses
+
+    # Calculate current month expenses
     current_month = datetime.now().strftime("%Y-%m")
 
     this_month_expenses = sum(
@@ -82,8 +84,18 @@ def home():
         if entry.get("type") == "expense"
         and entry.get("date", "").startswith(current_month)
     )
-    
-     
+
+    # Calculate budget progress
+    monthly_limit = budget.load_monthly_limit()
+
+    budget_percentage = (
+        (this_month_expenses / monthly_limit) * 100
+        if monthly_limit > 0 else 0
+    )
+
+    remaining_budget = monthly_limit - this_month_expenses
+    budget_progress_width = min(budget_percentage, 100)
+
     return render_template(
         "budget.html",
         income=income,
@@ -96,10 +108,11 @@ def home():
         highest_amount=highest_amount,
         average_monthly_expenses=average_monthly_expenses,
         this_month_expenses=this_month_expenses,
-        monthly_limit=budget.MONTHLY_LIMIT
+        monthly_limit=monthly_limit,
+        budget_percentage=budget_percentage,
+        remaining_budget=remaining_budget,
+        budget_progress_width=budget_progress_width
     )
-
-    
 # MONTHLY FINANCIAL REPORT
 @app.route("/monthly-report")
 def monthly_report():
@@ -377,6 +390,18 @@ def pie_chart():
     )
 
 
+@app.route("/update-monthly-limit", methods=["POST"])
+def update_monthly_limit():
+    amount = request.form.get("monthly_limit", type=float)
 
+    if amount is None or amount <= 0:
+        flash("Please enter a valid monthly spending limit.")
+        return redirect(url_for("home"))
+
+    budget.save_monthly_limit(amount)
+
+    flash("Monthly spending limit updated successfully!")
+
+    return redirect(url_for("home"))
 if __name__ == "__main__":
     app.run(debug=True)

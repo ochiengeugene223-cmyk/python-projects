@@ -110,3 +110,21 @@ if __name__ == "__main__":
             print("Please choose 1 to 6.")
 
 MONTHLY_LIMIT = 10000
+def load_monthly_limit():
+    try:
+        with open("settings.json", "r") as file:
+            settings = json.load(file)
+
+        return float(settings.get("monthly_limit", 10000))
+
+    except (FileNotFoundError, json.JSONDecodeError):
+        return 10000
+
+
+def save_monthly_limit(amount):
+    settings = {
+        "monthly_limit": amount
+    }
+
+    with open("settings.json", "w") as file:
+        json.dump(settings, file, indent=4)

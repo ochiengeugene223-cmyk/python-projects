@@ -46,10 +46,27 @@
     </div>
 
     <h2>Spending Insights</h2>
-    <p>December Expenses: KSh {{ this_month_expenses }}</p>
-<p>Monthly Limit: KSh {{ monthly_limit }}</p>
+    <div class="budget-limit-form">
+    <h3>Set Monthly Spending Limit</h3>
+
+    <form action="{{ url_for('update_monthly_limit') }}" method="POST">
+        <label for="monthly_limit">Monthly Limit (KSh):</label>
+
+        <input
+            type="number"
+            name="monthly_limit"
+            id="monthly_limit"
+            value="{{ monthly_limit }}"
+            min="1"
+            step="0.01"
+            required
+        >
+
+        <button type="submit">Update Limit</button>
+    </form>
+</div>
     {% if this_month_expenses > monthly_limit %}
-    <div class="flash-message">
+    <div class="budget-warning">
         Warning! Your monthly spending limit has been exceeded.
     </div>
 {% endif %}
@@ -184,6 +201,29 @@
         {% endif %}
 
     </div>
+    <div class="budget-progress">
+    <h3>Monthly Budget Progress</h3>
+
+    <p>Spent: KSh {{ "%.2f"|format(this_month_expenses) }}</p>
+
+    <p>Budget used: {{ "%.1f"|format(budget_percentage) }}%</p>
+
+    <p>Remaining: KSh {{ "%.2f"|format(remaining_budget) }}</p>
+
+    <div class="progress-bar">
+        <div class="progress-fill
+    {% if budget_percentage >= 100 %}
+        over-budget
+    {% elif budget_percentage >= 70 %}
+        warning-budget
+    {% else %}
+        safe-budget
+    {% endif %}"
+    style="width: {{ budget_progress_width }}%;">
+</div>
+        </div>
+    </div>
+</div>
 
     <script>
 
